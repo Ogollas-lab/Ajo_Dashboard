@@ -16,9 +16,9 @@ export const dataQualityMetrics = [
 
 export const pipelineStages = [
   { name: "Data Sources", status: "Healthy", time: "2m ago" },
-  { name: "DataStage", status: "Healthy", time: "2m ago" },
-  { name: "Match 360", status: "Running", time: "Just now" },
+  { name: "DataStage (Simulated)", status: "Healthy", time: "2m ago" },
+  { name: "Match 360 (Simulated)", status: "Running", time: "Just now" },
   { name: "Governance", status: "Warning", time: "15m ago" },
-  { name: "watsonx.ai", status: "Healthy", time: "5m ago" },
+  { name: "watsonx.ai (Simulated)", status: "Healthy", time: "5m ago" },
   { name: "CEIE Dashboard", status: "Healthy", time: "1m ago" },
 ];

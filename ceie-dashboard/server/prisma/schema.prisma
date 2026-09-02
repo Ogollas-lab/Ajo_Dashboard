@@ -1,0 +1,155 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String        @id @default(uuid())
+  name           String
+  email          String        @unique
+  passwordHash   String
+  role           String        @default("ANALYST")
+  status         String        @default("ACTIVE")
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  lastLogin      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  resolvedAlerts Alert[]       @relation("AlertResolver")
+  auditLogs      AuditLog[]
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  type      String
+  state     String?
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+
+  users        User[]
+  cooperatives Cooperative[]
+  customers    Customer[]
+  transactions Transaction[]
+}
+
+model Cooperative {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  state          String
+  members        Int          @default(0)
+  savings        Float        @default(0.0)
+  loans          Float        @default(0.0)
+  resilienceScore Float?
+  riskLevel      String       @default("LOW")
+  status         String       @default("ACTIVE")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Customer {
+  id                String       @id @default(uuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  firstName         String
+  lastName          String
+  email             String?
+  phone             String?
+  customerReference String       @unique
+  status            String       @default("ACTIVE")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id             String       @id @default(uuid())
+  customerId     String
+  customer       Customer     @relation(fields: [customerId], references: [id])
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  amount         Float
+  currency       String       @default("NGN")
+  transactionType String
+  location       String?
+  riskScore      Float?
+  status         String
+  timestamp      DateTime     @default(now())
+}
+
+model Alert {
+  id          String        @id @default(uuid())
+  type        String
+  severity    String        @default("INFO")
+  entityId    String?
+  description String
+  status      String        @default("OPEN")
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+  resolvedById String?
+  resolvedBy  User?         @relation("AlertResolver", fields: [resolvedById], references: [id])
+}
+
+model MdmEntity {
+  id              String   @id @default(uuid())
+  entityType      String
+  masterId        String?
+  matchStatus     String
+  matchConfidence Float?
+  sourceCount     Int      @default(1)
+  qualityScore    Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model DataSource {
+  id               String   @id @default(uuid())
+  name             String
+  type             String
+  status           String
+  lastSync         DateTime?
+  recordsProcessed Int      @default(0)
+}
+
+model PipelineJob {
+  id               String   @id @default(uuid())
+  pipeline         String
+  status           String
+  recordsProcessed Int      @default(0)
+  errors           Int      @default(0)
+  startedAt        DateTime @default(now())
+  completedAt      DateTime?
+}
+
+model AiInsight {
+  id             String   @id @default(uuid())
+  category       String
+  insight        String
+  confidence     Float
+  impact         String
+  recommendation String?
+  generatedAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  action      String
+  resource    String
+  resourceId  String?
+  ipAddress   String?
+  result      String
+  timestamp   DateTime @default(now())
+}
